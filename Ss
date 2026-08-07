@@ -1,0 +1,62 @@
+import os
+import time
+from openai import OpenAI
+import telebot
+
+# المعلومات الخاصة بك
+TELEGRAM_BOT_TOKEN = "8839582716:AAHNYeVc6vuLWgWlaRndK4yN3PffKlmxRnU"
+CHANNEL_ID = "@Apex_li"
+
+# مفتاح OpenAI الخاص بك
+OPENAI_API_KEY = "Sk-proj-uhVfz-0bkDwHtbQdslZC0QvZp4KEBX2GnFmZBwoVM3V1aTva6JrawpffpI6MBFaoFnmmVElnZFT3BlbkFJoxA77U02hIPz229DZcA9yzuvYHvCdKU9DVjYWMDY2UErF3LOGQm91zCwVpIG4-9MRWCdihuPoA"
+
+bot = telebot.TeleBot(TELEGRAM_BOT_TOKEN)
+client = OpenAI(api_key=OPENAI_API_KEY)
+
+
+def get_motivational_quote():
+    try:
+        response = client.chat.completions.create(
+            model="gpt-3.5-turbo",
+            messages=[{
+                "role": "user",
+                "content": (
+                    "Give me one short motivational quote in English for a"
+                    " study session. Output only the quote and the author."
+                ),
+            }],
+        )
+        return response.choices[0].message.content.strip()
+    except Exception as e:
+        return "Keep going, you are doing great!"
+
+
+def run_pomodoro():
+    while True:
+        # توليد الاقتباس
+        quote = get_motivational_quote()
+
+        # رسالة بدء الدراسة
+        start_message = (
+            f"🧠 **بدأت جلسة الدراسة (50 دقيقة)!**\n\n"
+            f"💡 *Quote of the Session:*\n_{quote}_\n\n"
+            f"ركزوا بالدراسة وابتعدوا عن المشتتات 📚✨"
+        )
+        bot.send_message(CHANNEL_ID, start_message, parse_mode="Markdown")
+
+        # انتظار 50 دقيقة (3000 ثانية)
+        time.sleep(3000)
+
+        # رسالة الاستراحة
+        break_message = (
+            "☕ **وقت الاستراحة (10 دقائق)!**\n\n"
+            "ابتعدوا عن الشاشة، خذوا نفساً عميقاً وارتووا بالماء. 🌿"
+        )
+        bot.send_message(CHANNEL_ID, break_message, parse_mode="Markdown")
+
+        # انتظار 10 دقائق (600 ثانية)
+        time.sleep(600)
+
+
+if __name__ == "__main__":
+    run_pomodoro()
